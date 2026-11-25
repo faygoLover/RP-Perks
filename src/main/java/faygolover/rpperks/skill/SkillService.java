@@ -198,12 +198,10 @@ public final class SkillService {
         return l.get(Math.max(0, Math.min(l.size() - 1, i))).doubleValue();
     }
 
-    /** Мало белка (RP Culinary): запас ниже 20. */
-    private static boolean lowProtein(Player p) {
+    /** Запас белка (RP Culinary) или NaN, если его никто не ведёт. */
+    private static double protein(Player p) {
         NutritionProvider n = RpCoreAPI.nutrition();
-        if (n == null) return false;
-        double v = n.nutrient(p, NutritionProvider.PROTEIN);
-        return Double.isFinite(v) && v < 20;
+        return n == null ? Double.NaN : n.nutrient(p, NutritionProvider.PROTEIN);
     }
 
     /** Множитель опыта для навыка без талант-независимых частей «практики» (за 100 выносливости и т. п.). */
@@ -214,7 +212,14 @@ public final class SkillService {
                 : s.kind == SkillDef.Kind.KNOWLEDGE ? Config.get(Config.PACIFIST_PEACE_XP) : 1.0;
         if (s.kind == SkillDef.Kind.PHYSICAL) {
             if (Config.get(Config.PHYSICAL_AGE_LEARNING)) mult *= BodyNorms.agePhysicalLearning(RpCoreAPI.profile(p).age());
-            if (lowProtein(p)) mult *= Config.get(Config.LOW_PROTEIN_PHYSICAL_XP);
+            // Вес 2.0 (RP Culinary docs/08 §6, §7.5): мало белка — медленнее; белка в меру — Сила быстрее;
+            // недобор — медленнее, избыток при белке — быстрее.
+            double pr = protein(p);
+            if (Double.isFinite(pr) && pr < 20) mult *= Config.get(Config.LOW_PROTEIN_PHYSICAL_XP);
+            if (s == SkillDef.STRENGTH && Double.isFinite(pr) && pr >= 60 && pr <= 110) mult *= Config.get(Config.PROTEIN_STRENGTH_XP);
+            double balance = RpCoreAPI.energyBalance(p);
+            if (balance < 0) mult *= Math.max(0, 1 + Config.get(Config.XP_DEFICIT) * balance);
+            else if (balance > 0 && Double.isFinite(pr) && pr >= 60) mult *= 1 + Config.get(Config.XP_SURPLUS) * balance;
         } else {
             if (d.hasPerk(Perk.FAST_LEARNER)) mult *= Config.get(Config.FAST_LEARNER_XP);
             if (d.hasPerk(Perk.SLOW_LEARNER)) mult *= Config.get(Config.SLOW_LEARNER_XP);
@@ -261,17 +266,15 @@ public final class SkillService {
         double amount = raw * xpMultiplier(p, d, s);
         if (amount <= 0) return;
         int lvl = base(d, s);
-        int cap = s.kind == SkillDef.Kind.PHYSICAL ? cap(p, d, s) : 10;
         if (lvl >= 10) return;
         double xp = d.getSkillXp(s.key()) + amount;
         boolean up = false;
-        while (lvl < 10 && lvl < cap && xp >= need(s, lvl)) {
+        // Потолок состояния тела рост не держит: он действует на чтении ({@link #effective}), наработанное копится.
+        while (lvl < 10 && xp >= need(s, lvl)) {
             xp -= need(s, lvl);
             lvl++;
             up = true;
         }
-        // Упёрся в потолок (вес вне нормы): опыт копится, но уровень не растёт.
-        if (lvl >= cap && lvl < 10) xp = Math.min(xp, need(s, lvl) * 0.999);
         d.setTrained(s.key(), lvl);
         d.setSkillXp(s.key(), lvl >= 10 ? 0 : xp);
         dirty(p);
@@ -282,7 +285,27 @@ public final class SkillService {
         }
     }
 
-    // ------------------------------------------------------------------ потеря и потолок
+    // ------------------------------------------------------------------ действующий уровень, потолок, истощение
+
+    /**
+     * Действующий уровень, дробный (Вес 2.0, RP Culinary docs/08 §7.2, §7.6): Сила и Телосложение — наработанный ×
+     * сила мышц от мода питания (потеря мышц временно снижает), не выше потолка состояния тела. Остальные навыки —
+     * как наработанный. Сервер и клиент (на клиенте — свои данные из пакетов).
+     */
+    public static double effective(Player p, PlayerPerks d, SkillDef s) {
+        int l = p.level().isClientSide ? level(p, s) : level(d, s);
+        if (s.kind != SkillDef.Kind.PHYSICAL || d.isAdmin()) return l;
+        return Math.max(0, Math.min(l * RpCoreAPI.muscleRealization(p), cap(p, d, s)));
+    }
+
+    /**
+     * Раз в 5 секунд: действующие Сила и Телосложение сдвинулись больше чем на 0,05 — пересчитать модификаторы
+     * (они меняются вместе с мышцами и весом, а не только по событиям особенностей).
+     */
+    public static void refreshEffective(ServerPlayer p, PlayerPerks d) {
+        double str = effective(p, d, SkillDef.STRENGTH), fit = effective(p, d, SkillDef.FITNESS);
+        if (Math.abs(str - d.effectiveStrength) > 0.05 || Math.abs(fit - d.effectiveFitness) > 0.05) PerkEventHandler.refreshPlayer(p, d);
+    }
 
     /** Тело относительно нормы: по весу (Culinary/Medicine), а если вес никто не ведёт — по особенностям веса. */
     public static BodyNorms.BodyState bodyState(Player p, PlayerPerks d) {
@@ -293,7 +316,7 @@ public final class SkillService {
         return BodyNorms.BodyState.NORMAL;
     }
 
-    /** Потолок Силы или Телосложения при весе вне нормы (10 — потолка нет). */
+    /** Потолок действующих Силы или Телосложения при весе вне нормы (10 — потолка нет); наработанное не снижает. */
     public static int cap(Player p, PlayerPerks d, SkillDef s) {
         if (!Config.get(Config.PHYSICAL_DECAY_ENABLED)) return 10;
         return switch (bodyState(p, d)) {
@@ -310,7 +333,7 @@ public final class SkillService {
 
     /**
      * Раз в реальную минуту в сети: время тела (RP Core {@code bodyScale}; 1:1 при 3-часовых сутках, на паузе 0)
-     * копится, и за каждую накопленную минуту — шаг потери Силы и Телосложения.
+     * копится, и за каждую накопленную минуту — шаг истощения.
      */
     public static void minuteTick(ServerPlayer p, PlayerPerks d) {
         double acc = BODY_MINUTES.getOrDefault(p.getUUID(), 0.0) + bodyMinute();
@@ -324,33 +347,22 @@ public final class SkillService {
         return RpCoreAPI.bodyRate();
     }
 
-    /** Минута времени тела: плохое питание и болезнь отнимают Силу и Телосложение, вес вне нормы — тянет к потолку. */
+    /** Старые причины потери (до Веса 2.0): их счётчики больше не нужны и стираются. */
+    private static final String[] OLD_CAUSES = {"protein", "carbs", "dehydrated", "ill"};
+
+    /**
+     * Минута времени тела: истощение (RP Culinary, голод 3 — пул глубоко ниже нормы) дольше порога отнимает опыт Силы
+     * и Телосложения, но не уровень (docs/08 §7.6). Всё остальное — временно, через {@link #effective}.
+     */
     private static void bodyMinuteTick(ServerPlayer p, PlayerPerks d) {
+        for (String old : OLD_CAUSES) d.setDecayMinutes(old, 0);
         if (!Config.get(Config.SKILL_GROWTH) || !Config.get(Config.PHYSICAL_DECAY_ENABLED) || d.isAdmin()) return;
         NutritionProvider n = RpCoreAPI.nutrition();
-        var body = RpCoreAPI.body();
-        boolean protein = false, starving = false, carbs = false, dry = false, ill = false;
-        if (n != null) {
-            double pr = n.nutrient(p, NutritionProvider.PROTEIN), cb = n.nutrient(p, NutritionProvider.CARBS);
-            protein = count(d, "protein", Double.isFinite(pr) && pr < 20, Config.get(Config.DECAY_LOW_PROTEIN_MINUTES));
-            starving = count(d, "starving", n.hungerStage(p) >= 3, Config.get(Config.DECAY_STARVING_MINUTES));
-            carbs = count(d, "carbs", Double.isFinite(cb) && cb < 20, Config.get(Config.DECAY_LOW_CARBS_MINUTES));
-            dry = count(d, "dehydrated", n.thirstStage(p) >= 3, Config.get(Config.DECAY_DEHYDRATED_MINUTES));
-        }
-        if (body != null) {
-            ill = count(d, "ill", body.condition(p) < Config.get(Config.DECAY_ILL_CONDITION), Config.get(Config.DECAY_ILL_MINUTES));
-        }
-        double per = Config.get(Config.DECAY_PER_CAUSE), max = Config.get(Config.DECAY_MAX);
-        int causesS = (protein ? 1 : 0) + (starving ? 1 : 0) + (ill ? 1 : 0);
-        int causesF = (starving ? 1 : 0) + (carbs ? 1 : 0) + (dry ? 1 : 0) + (ill ? 1 : 0);
-        boolean changed = false;
-        changed |= lose(p, d, SkillDef.STRENGTH, Math.min(max, causesS * per), 0, "message.rpperks.skill_down");
-        changed |= lose(p, d, SkillDef.FITNESS, Math.min(max, causesF * per), 0, "message.rpperks.skill_down");
-        double drift = Config.get(Config.CAP_DRIFT);
-        for (SkillDef s : new SkillDef[]{SkillDef.STRENGTH, SkillDef.FITNESS}) {
-            int cap = cap(p, d, s);
-            if (base(d, s) > cap) changed |= lose(p, d, s, drift, cap, "message.rpperks.skill_down_weight");
-        }
+        boolean exhausted = n != null && count(d, "starving", n.hungerStage(p) >= 3, Config.get(Config.DECAY_STARVING_MINUTES));
+        if (!exhausted) return;
+        double per = Config.get(Config.DECAY_PER_CAUSE);
+        boolean changed = loseXp(d, SkillDef.STRENGTH, per);
+        changed |= loseXp(d, SkillDef.FITNESS, per);
         if (changed) dirty(p);
     }
 
@@ -361,28 +373,12 @@ public final class SkillService {
         return m >= threshold;
     }
 
-    /** Отнять опыт; при нехватке — уровень вниз (не ниже {@code floor}). true — что-то изменилось. */
-    private static boolean lose(ServerPlayer p, PlayerPerks d, SkillDef s, double amount, int floor, String messageKey) {
-        if (amount <= 0) return false;
-        int lvl = base(d, s);
-        if (lvl <= floor && d.getSkillXp(s.key()) <= 0) return false;
-        double xp = d.getSkillXp(s.key()) - amount;
-        if (xp >= 0) {
-            d.setTrained(s.key(), lvl);
-            d.setSkillXp(s.key(), xp);
-            return true;
-        }
-        if (lvl <= floor) {
-            d.setTrained(s.key(), lvl);
-            d.setSkillXp(s.key(), 0);
-            return true;
-        }
-        lvl--;
-        d.setTrained(s.key(), lvl);
-        d.setSkillXp(s.key(), need(s, lvl) * 0.9);
-        p.displayClientMessage(Component.translatable(messageKey, Component.translatable(s.nameKey()), lvl)
-                .withStyle(ChatFormatting.GRAY), false);
-        levelChanged(p, d, s);
+    /** Отнять опыт до следующего уровня, но не уровень. true — что-то изменилось. */
+    private static boolean loseXp(PlayerPerks d, SkillDef s, double amount) {
+        double xp = d.getSkillXp(s.key());
+        if (amount <= 0 || xp <= 0) return false;
+        d.setTrained(s.key(), base(d, s));
+        d.setSkillXp(s.key(), Math.max(0, xp - amount));
         return true;
     }
 

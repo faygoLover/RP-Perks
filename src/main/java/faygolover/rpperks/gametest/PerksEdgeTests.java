@@ -38,7 +38,8 @@ public final class PerksEdgeTests {
     private static int counter;
 
     /** Поля, которые в NBT не пишутся: снимок на 15.11.2026, разбор в docs/test_findings.md. */
-    static final Set<String> NOT_SAVED = Set.of("runnerCooldown", "sprintSeconds");
+    /** Вес 2.0: действующие Сила и Телосложение пересчитываются при каждом пересчёте модификаторов. */
+    static final Set<String> NOT_SAVED = Set.of("runnerCooldown", "sprintSeconds", "effectiveFitness", "effectiveStrength");
     /** Поля, которые пишутся только вместе с другим полем. */
     static final Set<String> SAVED_WITH_OTHER = Set.of();
     /** Поля, которые чтение правит (после чтения и повторной записи тег другой). */

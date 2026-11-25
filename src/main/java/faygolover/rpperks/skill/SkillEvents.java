@@ -56,6 +56,7 @@ public final class SkillEvents {
             }
         }
         if (p.tickCount % 1200 == 0) SkillService.minuteTick(p, d);
+        if (p.tickCount % 100 == 0) SkillService.refreshEffective(p, d);
     }
 
     @SubscribeEvent

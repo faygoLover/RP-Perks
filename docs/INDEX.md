@@ -1,27 +1,27 @@
 # RP Perks — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 2.11.2-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 2.12.0-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 31 файлов, 6383 строк Java.
+Всего: 31 файлов, 6411 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
 | `faygolover.rpperks` | 2 | 1037 |
-| `faygolover.rpperks.capability` | 2 | 498 |
+| `faygolover.rpperks.capability` | 2 | 503 |
 | `faygolover.rpperks.client` | 2 | 80 |
 | `faygolover.rpperks.client.screen` | 1 | 1076 |
 | `faygolover.rpperks.commands` | 1 | 83 |
-| `faygolover.rpperks.compat` | 2 | 251 |
+| `faygolover.rpperks.compat` | 2 | 267 |
 | `faygolover.rpperks.compat.tacz` | 1 | 117 |
 | `faygolover.rpperks.events` | 3 | 1023 |
-| `faygolover.rpperks.gametest` | 4 | 507 |
+| `faygolover.rpperks.gametest` | 4 | 508 |
 | `faygolover.rpperks.network` | 5 | 399 |
 | `faygolover.rpperks.perk` | 4 | 539 |
-| `faygolover.rpperks.skill` | 4 | 773 |
+| `faygolover.rpperks.skill` | 4 | 779 |
 
 ## 2. Классы
 
@@ -30,7 +30,7 @@
 - `Rpperks`, 45 — *без описания*
 
 ### `faygolover.rpperks.capability`
-- `PlayerPerks`, 455 — Данные перков игрока.
+- `PlayerPerks`, 460 — Данные перков игрока.
 - `PlayerPerksProvider`, 43 — Данные PlayerPerks у игрока: capability и описание для RP Core.
 
 ### `faygolover.rpperks.client`
@@ -45,7 +45,7 @@
 
 ### `faygolover.rpperks.compat`
 - `CoreInventory`, 31 — Особенности → инвентарь (RP Inventory через Core).
-- `CoreTraits`, 220 — RP Perks для RP Core: навыки семейства и черты по особенностям.
+- `CoreTraits`, 236 — RP Perks для RP Core: навыки семейства и черты по особенностям.
 
 ### `faygolover.rpperks.compat.tacz`
 - `WeaponSkills`, 117 — Оружейные навыки для TaCZ (грузится, только если TaCZ установлен).
@@ -58,7 +58,7 @@
 ### `faygolover.rpperks.gametest`
 - `NbtCoverage`, 173 — Проверка «каждое поле состояния попадает в сохранение и читается обратно» без ручного списка полей.
 - `PerkGameTests`, 23 — Предложения 06.11: у каждой особенности записано, кто даёт ей механику (PerkConsumers).
-- `PerksEdgeTests`, 170 — Края состояния перков и навыков: каждое поле в сохранении, смерть, возврат из Края, перезаход.
+- `PerksEdgeTests`, 171 — Края состояния перков и навыков: каждое поле в сохранении, смерть, возврат из Края, перезаход.
 - `SkillGameTests`, 141 — Навыки 2.7.0 (B1, B2 сводки 02.11): ГМ меняет наработанный уровень и не замораживает навык; старое поле ГМа переводится по правилу 31.10.
 
 ### `faygolover.rpperks.network`
@@ -75,10 +75,10 @@
 - `Stat` (enum), 148 — Характеристики, которыми управляет мод.
 
 ### `faygolover.rpperks.skill`
-- `PhysicalEffects`, 91 — Баффы Силы и Телосложения по уровню (RP Stamina Sports docs/04 п.
+- `PhysicalEffects`, 100 — Баффы Силы и Телосложения по уровню (RP Stamina Sports docs/04 п.
 - `SkillDef` (enum), 62 — Навыки семейства RP, которые ведёт RP Perks (уровни 0–10).
-- `SkillEvents`, 89 — События навыков (сервер): ближний бой — любое оружие и голые руки (урон и скорость ударов от уровня, урон от Силы, Силача и Слабака, опыт за удар), Пацифист — урон по людям, раз в минуту — потеря Силы и Телосложения от плохого пит…
-- `SkillService`, 531 — Навыки 0–10.
+- `SkillEvents`, 90 — События навыков (сервер): ближний бой — любое оружие и голые руки (урон и скорость ударов от уровня, урон от Силы, Силача и Слабака, опыт за удар), Пацифист — урон по людям, раз в минуту — потеря Силы и Телосложения от плохого пит…
+- `SkillService`, 527 — Навыки 0–10.
 
 Классов без описания: 2 из 31.
 
@@ -128,11 +128,11 @@
 
 ## 7. Конфиги
 
-- server: `Config`, вызовов define 101
+- server: `Config`, вызовов define 97
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `body` 5, `bodyFatPercent` 1, `bodyHandles` 6, `bodyRate` 1, `bodyState` 1, `grantKnowledge` 1, `inventoryChanged` 1, `learningFactor` 1, `nutrition` 3, `nutritionHandles` 2, `profile` 3, `registerCommand` 3, `registerInventoryModifier` 1, `registerModule` 1, `registerProvider` 1, `reportCompat` 1, `setProfile` 1, `staminaAttribute` 1, `submitProfile` 1, `submitTaste` 2, `taste` 1, `timeRunning` 1, `weightKg` 3, `wipeCharacter` 1.
+Методы `RpCoreAPI` (сколько вызовов): `body` 4, `bodyFatPercent` 1, `bodyHandles` 6, `bodyRate` 1, `bodyState` 1, `energyBalance` 1, `grantKnowledge` 1, `inventoryChanged` 1, `learningFactor` 1, `muscleRealization` 1, `nutrition` 3, `nutritionHandles` 2, `profile` 3, `registerCommand` 3, `registerInventoryModifier` 1, `registerModule` 1, `registerProvider` 1, `reportCompat` 1, `setProfile` 1, `staminaAttribute` 1, `submitProfile` 1, `submitTaste` 2, `taste` 1, `timeRunning` 1, `weightKg` 3, `wipeCharacter` 1.
 
 Реализует розетки: InventoryModifier ← `CoreInventory`; TraitProvider ← `CoreTraits`.
 

@@ -158,8 +158,24 @@ public final class CoreTraits implements TraitProvider {
         return faygolover.rpperks.skill.SkillDef.byId(skill).isPresent();
     }
 
+    /** Действующий уровень, округлённый (Сила и Телосложение — с потерей мышц и потолком тела, Вес 2.0). */
     @Override
     public int skill(Player player, ResourceLocation skill) {
+        return (int) Math.round(skillValue(player, skill));
+    }
+
+    /** Действующий уровень, дробный. */
+    @Override
+    public double skillValue(Player player, ResourceLocation skill) {
+        PlayerPerks d = data(player);
+        var s = faygolover.rpperks.skill.SkillDef.byId(skill);
+        if (d == null || s.isEmpty()) return 0;
+        return faygolover.rpperks.skill.SkillService.effective(player, d, s.get());
+    }
+
+    /** Наработанный уровень без временных поправок (его меняют опыт, ГМ, особенности). */
+    @Override
+    public int skillBase(Player player, ResourceLocation skill) {
         return faygolover.rpperks.skill.SkillDef.byId(skill).map(s -> faygolover.rpperks.skill.SkillService.level(player, s)).orElse(0);
     }
 

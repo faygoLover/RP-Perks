@@ -32,9 +32,13 @@
 отдача, падение, цели мобов, неуклюжесть. Только те особенности, у которых в `PerkConsumers` стоит `SELF`.
 
 **Навыки.** практика из любого мода → `RpCoreAPI.practice / grantXp` → `compat/CoreTraits` (поставщик) →
-`skill/SkillService.practice / grantXp`: множитель опыта (талант, анкета тела, `RpCoreAPI.learningFactor`),
-потолок (`cap`) → уровень. Раз в минуту времени тела — `SkillService.minuteTick`: плохое питание и болезнь
-отнимают Силу и Телосложение. Баффы Силы и Телосложения — `skill/PhysicalEffects`; ближний бой и оружие —
+`skill/SkillService.practice / grantXp`: множитель опыта (талант, анкета тела, `RpCoreAPI.learningFactor`; для Силы
+и Телосложения — белок и баланс энергии RP Culinary) → наработанный уровень (он не падает). Действующий уровень
+(Вес 2.0) — `SkillService.effective`: Сила и Телосложение × `RpCoreAPI.muscleRealization` (потеря мышц), не выше
+потолка состояния тела (`cap`); его отдают `CoreTraits.skill` (округлённый) и `skillValue` (дробный), наработанный —
+`skillBase`. Раз в 5 с — `refreshEffective` (пересчёт модификаторов, если сдвинулся). Раз в минуту времени тела —
+`SkillService.minuteTick`: при истощении уходит опыт, но не уровень. Баффы Силы и Телосложения от дробного
+действующего уровня — `skill/PhysicalEffects`; ближний бой и оружие —
 `skill/SkillEvents`, `compat/tacz/WeaponSkills`. Клиенту — `SyncSkillsPacket`.
 
 **Черты для семейства.** мод спрашивает `RpCoreAPI.hasTrait(игрок, id)` → `CoreTraits.hasTrait`: таблица

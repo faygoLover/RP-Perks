@@ -210,6 +210,11 @@ public class PlayerPerks {
         skillGrantsOutdated = false;
         return v;
     }
+    /**
+     * Действующие Сила и Телосложение (дробные), посчитанные при последнем пересчёте модификаторов (Вес 2.0). Не
+     * сохраняются: их пересчитывает {@code PhysicalEffects.apply}; NaN — ещё не считались.
+     */
+    public double effectiveStrength = Double.NaN, effectiveFitness = Double.NaN;
     public int getDecayMinutes(String cause) { return decayMinutes.getOrDefault(cause, 0); }
     public void setDecayMinutes(String cause, int minutes) {
         if (minutes <= 0) decayMinutes.remove(cause);

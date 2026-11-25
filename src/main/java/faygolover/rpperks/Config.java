@@ -98,9 +98,9 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue STRENGTH_ATTACK_SPEED_PER_LEVEL, STRENGTH_KNOCKBACK_PER_LEVEL;
     public static final ForgeConfigSpec.DoubleValue FITNESS_STAMINA_PER_LEVEL, FITNESS_MOVE_COST_PER_LEVEL, FITNESS_SPEED_PER_LEVEL;
     public static final ForgeConfigSpec.IntValue FITNESS_STEP_LEVEL;
-    public static final ForgeConfigSpec.DoubleValue DECAY_PER_CAUSE, DECAY_MAX, DECAY_ILL_CONDITION, CAP_DRIFT, OBESE_SPEED_PERCENT;
-    public static final ForgeConfigSpec.IntValue DECAY_LOW_PROTEIN_MINUTES, DECAY_STARVING_MINUTES, DECAY_LOW_CARBS_MINUTES,
-            DECAY_DEHYDRATED_MINUTES, DECAY_ILL_MINUTES;
+    public static final ForgeConfigSpec.DoubleValue DECAY_PER_CAUSE, OBESE_SPEED_PERCENT;
+    public static final ForgeConfigSpec.IntValue DECAY_STARVING_MINUTES;
+    public static final ForgeConfigSpec.DoubleValue PROTEIN_STRENGTH_XP, XP_DEFICIT, XP_SURPLUS;
     public static final ForgeConfigSpec.IntValue CAP_EXHAUSTED, CAP_UNDER, CAP_OVER, CAP_OBESE;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PERK_SKILLS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends Double>> T_SPREAD, T_RECOIL, T_RELOAD, T_AIM, T_MELEE_DAMAGE, T_MELEE_SPEED, T_EXPLOSIVE;
@@ -385,6 +385,12 @@ public final class Config {
                 .define("age_affects_physical", true);
         LOW_PROTEIN_PHYSICAL_XP = B.comment(" С RP Culinary: мало белка (запас ниже 20) — множитель опыта Силы и Телосложения")
                 .defineInRange("low_protein_physical_xp", 0.5, 0.0, 1.0);
+        PROTEIN_STRENGTH_XP = B.comment(" С RP Culinary: белка в меру (запас 60–110) — множитель опыта Силы")
+                .defineInRange("protein_strength_xp", 1.25, 1.0, 5.0);
+        XP_DEFICIT = B.comment(" С RP Culinary: недобор калорий (глубина 0–1) снижает опыт Силы и Телосложения на эту долю × глубину")
+                .defineInRange("deficit_physical_xp", 0.30, 0.0, 1.0);
+        XP_SURPLUS = B.comment(" С RP Culinary: избыток при белке от 60 (глубина 0–1) прибавляет опыту Силы и Телосложения эту долю × глубину")
+                .defineInRange("surplus_physical_xp", 0.15, 0.0, 1.0);
         PERK_SKILLS = B.comment(" Уровни навыков от перков: \"перк = навык:уровень, ...\". Перк даёт МИНИМУМ уровня; от нескольких перков берётся наибольший.",
                         " Навыки: medicine, cooking, short_arms, long_arms, heavy_arms, explosives, melee.",
                         " Сила и Телосложение задают физические особенности (physical_start_level и сдвиги), не эта таблица.")
@@ -430,24 +436,18 @@ public final class Config {
         B.pop();
 
         // =====================================================================
-        B.comment(" ПОТЕРЯ СИЛЫ И ТЕЛОСЛОЖЕНИЯ: не от простоя, а от плохого питания (RP Culinary), долгой болезни (RP Medicine)",
-                        " и веса вне нормы (потолок уровня). Можно упасть и ниже стартового уровня: тело правда слабеет.")
+        B.comment(" СИЛА И ТЕЛОСЛОЖЕНИЕ ОТ ТЕЛА (Вес 2.0): наработанный уровень не падает. Действующий временно ниже — от потери мышц",
+                        " (RP Culinary) и потолка состояния тела (вес вне нормы). Опыт уходит только при истощении.")
                 .push("physical_decay");
-        PHYSICAL_DECAY_ENABLED = B.comment(" Сила и Телосложение могут падать (false — не падают никогда)")
+        PHYSICAL_DECAY_ENABLED = B.comment(" Потолки тела и потеря опыта при истощении включены (false — тело на навыки не влияет)")
                 .define("physical_decay_enabled", true);
-        DECAY_PER_CAUSE = B.comment(" Потеря опыта за минуту в сети на каждую причину").defineInRange("xp_per_minute_per_cause", 10.0, 0.0, 10000.0);
-        DECAY_MAX = B.comment(" Не больше столько опыта за минуту, сколько бы причин ни было").defineInRange("xp_per_minute_max", 20.0, 0.0, 10000.0);
-        DECAY_LOW_PROTEIN_MINUTES = B.comment(" Мало белка (ниже 20) дольше N минут в сети — падает Сила").defineInRange("low_protein_minutes", 360, 1, 100000);
-        DECAY_STARVING_MINUTES = B.comment(" Голодает (сытость 0) дольше N минут — падают Сила и Телосложение").defineInRange("starving_minutes", 120, 1, 100000);
-        DECAY_LOW_CARBS_MINUTES = B.comment(" Мало углеводов дольше N минут — падает Телосложение").defineInRange("low_carbs_minutes", 360, 1, 100000);
-        DECAY_DEHYDRATED_MINUTES = B.comment(" Обезвожен дольше N минут — падает Телосложение").defineInRange("dehydrated_minutes", 60, 1, 100000);
-        DECAY_ILL_MINUTES = B.comment(" Тяжело болен (RP Medicine) дольше N минут — падают Сила и Телосложение").defineInRange("ill_minutes", 120, 1, 100000);
-        DECAY_ILL_CONDITION = B.comment(" «Тяжело болен» — общее состояние тела ниже этой доли (0–1)").defineInRange("ill_condition", 0.5, 0.0, 1.0);
-        CAP_DRIFT = B.comment(" Вес вне нормы: навык выше потолка сползает к нему, опыта за минуту").defineInRange("cap_drift_per_minute", 5.0, 0.0, 10000.0);
-        CAP_EXHAUSTED = B.comment(" Потолок Силы и Телосложения при истощении").defineInRange("cap_exhausted", 2, 0, 10);
-        CAP_UNDER = B.comment(" Потолок Силы и Телосложения ниже нормы веса").defineInRange("cap_under", 5, 0, 10);
-        CAP_OVER = B.comment(" Потолок Телосложения выше нормы веса").defineInRange("cap_over", 6, 0, 10);
-        CAP_OBESE = B.comment(" Потолок Телосложения при ожирении").defineInRange("cap_obese", 4, 0, 10);
+        DECAY_PER_CAUSE = B.comment(" Истощение: потеря опыта Силы и Телосложения за минуту времени тела (уровень не падает)")
+                .defineInRange("xp_per_minute_per_cause", 10.0, 0.0, 10000.0);
+        DECAY_STARVING_MINUTES = B.comment(" Истощение (RP Culinary, голод 3) дольше N минут — начинает уходить опыт").defineInRange("starving_minutes", 120, 1, 100000);
+        CAP_EXHAUSTED = B.comment(" Потолок действующих Силы и Телосложения при истощении").defineInRange("cap_exhausted", 2, 0, 10);
+        CAP_UNDER = B.comment(" Потолок действующих Силы и Телосложения ниже нормы веса").defineInRange("cap_under", 5, 0, 10);
+        CAP_OVER = B.comment(" Потолок действующего Телосложения выше нормы веса").defineInRange("cap_over", 6, 0, 10);
+        CAP_OBESE = B.comment(" Потолок действующего Телосложения при ожирении").defineInRange("cap_obese", 4, 0, 10);
         OBESE_SPEED_PERCENT = B.comment(" Жирный без RP Culinary (вес никто не ведёт): штраф к скорости, %").defineInRange("obese_speed_penalty_percent", 10.0, 0.0, 100.0);
         B.pop();
 
@@ -634,7 +634,7 @@ public final class Config {
                         "weak = strong, strongman",
                         "strong = strongman, emaciated",
                         "strongman = emaciated",
-                        "emaciated = overweight, obese, big_eater, slow_metabolism",
+                        "emaciated = overweight, obese",
                         "overweight = obese, anorexic",
                         "obese = weak_stomach, anorexic, fast_metabolism",
                         "enduring = weakling, asthmatic",
