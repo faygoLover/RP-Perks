@@ -7,7 +7,9 @@ import java.util.Optional;
 
 /**
  * Навыки семейства RP, которые ведёт RP Perks (уровни 0–10). Боевые — оружие и ближний бой; физические — Сила и
- * Телосложение (растут от нагрузки, от них зависят динамические перки Слабак/Силач, Задохлик/Выносливый/Атлет).
+ * Телосложение (растут от нагрузки, от них зависят динамические перки Слабак/Силач, Задохлик/Выносливый/Атлет);
+ * ремесленные (Химия, Механика, Электроника, Шитьё, Оружейник) — только уровень от ГМа.
+ * Порядок не трогать без нужды: номер навыка ходит в пакете действий ГМа (оба конца одной версии, сохранения — по ключу).
  */
 public enum SkillDef {
     MEDICINE(RpIds.MEDICINE, Kind.KNOWLEDGE),
@@ -18,7 +20,13 @@ public enum SkillDef {
     EXPLOSIVES(RpIds.EXPLOSIVES, Kind.COMBAT),
     MELEE(RpIds.MELEE, Kind.COMBAT),
     STRENGTH(RpIds.STRENGTH, Kind.PHYSICAL),
-    FITNESS(RpIds.FITNESS, Kind.PHYSICAL);
+    FITNESS(RpIds.FITNESS, Kind.PHYSICAL),
+    // Ремесленные (2.12.1): сами не растут, никто не даёт им опыт; уровень ставит ГМ. Требования крафта RP Crafting.
+    CHEMISTRY(RpIds.CHEMISTRY, Kind.KNOWLEDGE),
+    MECHANICS(RpIds.MECHANICS, Kind.KNOWLEDGE),
+    ELECTRONICS(RpIds.ELECTRONICS, Kind.KNOWLEDGE),
+    TAILORING(RpIds.TAILORING, Kind.KNOWLEDGE),
+    GUNSMITH(RpIds.GUNSMITH, Kind.KNOWLEDGE);
 
     public enum Kind { KNOWLEDGE, COMBAT, PHYSICAL }
 

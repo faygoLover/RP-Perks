@@ -392,7 +392,7 @@ public final class Config {
         XP_SURPLUS = B.comment(" С RP Culinary: избыток при белке от 60 (глубина 0–1) прибавляет опыту Силы и Телосложения эту долю × глубину")
                 .defineInRange("surplus_physical_xp", 0.15, 0.0, 1.0);
         PERK_SKILLS = B.comment(" Уровни навыков от перков: \"перк = навык:уровень, ...\". Перк даёт МИНИМУМ уровня; от нескольких перков берётся наибольший.",
-                        " Навыки: medicine, cooking, short_arms, long_arms, heavy_arms, explosives, melee.",
+                        " Навыки: medicine, cooking, short_arms, long_arms, heavy_arms, explosives, melee, chemistry, mechanics, electronics, tailoring, gunsmith.",
                         " Сила и Телосложение задают физические особенности (physical_start_level и сдвиги), не эта таблица.")
                 .defineListAllowEmpty(List.of("perk_skills"), List.of(
                         "first_aid = medicine:3",
