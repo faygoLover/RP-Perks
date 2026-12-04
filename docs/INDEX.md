@@ -1,10 +1,10 @@
 # RP Perks — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 2.12.1-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 2.12.2-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 31 файлов, 6419 строк Java.
+Всего: 31 файлов, 6422 строк Java.
 
 ## 1. Пакеты
 
@@ -21,7 +21,7 @@
 | `faygolover.rpperks.gametest` | 4 | 508 |
 | `faygolover.rpperks.network` | 5 | 399 |
 | `faygolover.rpperks.perk` | 4 | 539 |
-| `faygolover.rpperks.skill` | 4 | 787 |
+| `faygolover.rpperks.skill` | 4 | 790 |
 
 ## 2. Классы
 
@@ -76,7 +76,7 @@
 
 ### `faygolover.rpperks.skill`
 - `PhysicalEffects`, 100 — Баффы Силы и Телосложения по уровню (RP Stamina Sports docs/04 п.
-- `SkillDef` (enum), 70 — Навыки семейства RP, которые ведёт RP Perks (уровни 0–10).
+- `SkillDef` (enum), 73 — Навыки семейства RP, которые ведёт RP Perks (уровни 0–10).
 - `SkillEvents`, 90 — События навыков (сервер): ближний бой — любое оружие и голые руки (урон и скорость ударов от уровня, урон от Силы, Силача и Слабака, опыт за удар), Пацифист — урон по людям, раз в минуту — потеря Силы и Телосложения от плохого пит…
 - `SkillService`, 527 — Навыки 0–10.
 
@@ -110,7 +110,7 @@
 
 ## 4. Сеть
 
-Канал: `faygolover/rpperks/network/NetworkHandler.java`, имя `?`, версия протокола `11`.
+Канал: `faygolover/rpperks/network/NetworkHandler.java`, имя `?`, версия протокола `12`.
 - `SyncPerksPacket` (направление не указано в регистрации)
 - `OpenPerkScreenPacket` (направление не указано в регистрации)
 - `SyncSkillsPacket` (направление не указано в регистрации)
