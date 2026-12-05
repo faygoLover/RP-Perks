@@ -64,7 +64,7 @@
 | `compat` | RP Perks для RP Core: черты, навыки, знания; поправки инвентаря | `CoreTraits`, `CoreInventory` |
 | `compat.tacz` | оружейные навыки для TaCZ (грузится, если мод стоит) | `WeaponSkills` |
 | `network` | пакеты окна и синхронизации | `NetworkHandler` |
-| `client`, `client.screen` | окно перков, клиентские данные | `PerkScreen` (1076 строк, одно окно на три вкладки) |
+| `client`, `client.screen` | окно перков, клиентские данные; кнопки вкладок других модов (розетка Core `PerkWindowTabs`, 2.12.3) | `PerkScreen` (1085 строк, одно окно на все вкладки) |
 | `commands` | `/rpperks`, `/rpperks admin`, `/rpperks audit` | `PerkCommands` |
 | `gametest` | игровые тесты | `PerksEdgeTests`, `SkillGameTests`, `PerkGameTests`, `NbtCoverage` |
 

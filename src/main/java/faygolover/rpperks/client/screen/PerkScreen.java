@@ -221,14 +221,24 @@ public class PerkScreen extends Screen {
         // Вкладки
         tabButtons.clear();
         List<Tab> tabs = visibleTabs();
+        // Вкладки других модов (розетка Core PerkWindowTabs): кнопка открывает экран мода, «назад» — сюда.
+        List<faygolover.rpcore.api.client.PerkWindowTabs.Tab> external = tabs.isEmpty() ? List.of()
+                : faygolover.rpcore.api.client.PerkWindowTabs.visible(new faygolover.rpcore.api.client.PerkWindowTabs.Context(adminMode));
         if (!tabs.isEmpty()) {
             int gap = 2;
-            int tabW = (panelW - 2 * PAD - gap * (tabs.size() - 1)) / tabs.size();
+            int count = tabs.size() + external.size();
+            int tabW = (panelW - 2 * PAD - gap * (count - 1)) / count;
             int tx = left + PAD;
             for (Tab t : tabs) {
                 Button button = addRenderableWidget(Button.builder(t.title(), b -> selectTab(t))
                         .bounds(tx, top + 18, tabW, 14).build());
                 tabButtons.put(t, button);
+                tx += tabW + gap;
+            }
+            for (faygolover.rpcore.api.client.PerkWindowTabs.Tab ext : external) {
+                addRenderableWidget(Button.builder(ext.title().get(), b -> {
+                    if (minecraft != null) minecraft.setScreen(ext.open().apply(this));
+                }).bounds(tx, top + 18, tabW, 14).build());
                 tx += tabW + gap;
             }
         }
