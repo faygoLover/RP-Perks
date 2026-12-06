@@ -1,10 +1,10 @@
 # RP Perks — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 2.12.4-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 2.12.5-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 31 файлов, 6432 строк Java.
+Всего: 31 файлов, 6436 строк Java.
 
 ## 1. Пакеты
 
@@ -13,7 +13,7 @@
 | `faygolover.rpperks` | 2 | 1037 |
 | `faygolover.rpperks.capability` | 2 | 503 |
 | `faygolover.rpperks.client` | 2 | 80 |
-| `faygolover.rpperks.client.screen` | 1 | 1086 |
+| `faygolover.rpperks.client.screen` | 1 | 1090 |
 | `faygolover.rpperks.commands` | 1 | 83 |
 | `faygolover.rpperks.compat` | 2 | 267 |
 | `faygolover.rpperks.compat.tacz` | 1 | 117 |
@@ -38,7 +38,7 @@
 - `ClientPerkData`, 34 — Клиентские данные, которых нет в capability игрока: чьё окно перков сейчас редактирует админ.
 
 ### `faygolover.rpperks.client.screen`
-- `PerkScreen`, 1086 — Окно перков.
+- `PerkScreen`, 1090 — Окно перков.
 
 ### `faygolover.rpperks.commands`
 - `PerkCommands`, 83 — Всего две команды — всё остальное делается в окне: /rpperks — окно своих перков; /rpperks admin &lt;ник&gt; — админское окно игрока (без ника — своё).
