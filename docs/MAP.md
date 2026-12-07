@@ -42,7 +42,9 @@
 `skillBase`. Раз в 5 с — `refreshEffective` (пересчёт модификаторов, если сдвинулся). Раз в минуту времени тела —
 `SkillService.minuteTick`: при истощении уходит опыт, но не уровень. Баффы Силы и Телосложения от дробного
 действующего уровня — `skill/PhysicalEffects`; ближний бой и оружие —
-`skill/SkillEvents`, `compat/tacz/WeaponSkills`. Клиенту — `SyncSkillsPacket`.
+`skill/SkillEvents`, `compat/tacz/WeaponSkills`. Клиенту — `SyncSkillsPacket`. Тренировочные стволы
+(`training_guns`, по умолчанию `s5guns:air_rifle`): опыт сразу в Длинноствольное и Короткоствольное до потолков
+`training_*_cap` (`SkillService.practiceCapped`), штрафы низкого навыка × `training_penalty_factor`.
 
 **Черты для семейства.** мод спрашивает `RpCoreAPI.hasTrait(игрок, id)` → `CoreTraits.hasTrait`: таблица
 `TRAITS` «черта RP Core → особенности, которые её дают». Знание (служебная особенность, выдаётся в игре) —

@@ -1,32 +1,32 @@
 # RP Perks — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 2.12.5-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 2.13.0-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 31 файлов, 6436 строк Java.
+Всего: 31 файлов, 6508 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.rpperks` | 2 | 1037 |
+| `faygolover.rpperks` | 2 | 1073 |
 | `faygolover.rpperks.capability` | 2 | 503 |
 | `faygolover.rpperks.client` | 2 | 80 |
 | `faygolover.rpperks.client.screen` | 1 | 1090 |
 | `faygolover.rpperks.commands` | 1 | 83 |
 | `faygolover.rpperks.compat` | 2 | 267 |
-| `faygolover.rpperks.compat.tacz` | 1 | 117 |
+| `faygolover.rpperks.compat.tacz` | 1 | 143 |
 | `faygolover.rpperks.events` | 3 | 1023 |
 | `faygolover.rpperks.gametest` | 4 | 508 |
 | `faygolover.rpperks.network` | 5 | 399 |
 | `faygolover.rpperks.perk` | 4 | 539 |
-| `faygolover.rpperks.skill` | 4 | 790 |
+| `faygolover.rpperks.skill` | 4 | 800 |
 
 ## 2. Классы
 
 ### `faygolover.rpperks`
-- `Config`, 992 — Серверный конфиг мода: world/serverconfig/rpperks-server.toml (для новых миров можно положить готовый файл в defaultconfigs/).
+- `Config`, 1028 — Серверный конфиг мода: world/serverconfig/rpperks-server.toml (для новых миров можно положить готовый файл в defaultconfigs/).
 - `Rpperks`, 45 — *без описания*
 
 ### `faygolover.rpperks.capability`
@@ -48,7 +48,7 @@
 - `CoreTraits`, 236 — RP Perks для RP Core: навыки семейства и черты по особенностям.
 
 ### `faygolover.rpperks.compat.tacz`
-- `WeaponSkills`, 117 — Оружейные навыки для TaCZ (грузится, только если TaCZ установлен).
+- `WeaponSkills`, 143 — Оружейные навыки для TaCZ (грузится, только если TaCZ установлен).
 
 ### `faygolover.rpperks.events`
 - `PerkActions`, 167 — Серверная обработка кнопок окна перков.
@@ -78,7 +78,7 @@
 - `PhysicalEffects`, 100 — Баффы Силы и Телосложения по уровню (RP Stamina Sports docs/04 п.
 - `SkillDef` (enum), 73 — Навыки семейства RP, которые ведёт RP Perks (уровни 0–10).
 - `SkillEvents`, 90 — События навыков (сервер): ближний бой — любое оружие и голые руки (урон и скорость ударов от уровня, урон от Силы, Силача и Слабака, опыт за удар), Пацифист — урон по людям, раз в минуту — потеря Силы и Телосложения от плохого пит…
-- `SkillService`, 527 — Навыки 0–10.
+- `SkillService`, 537 — Навыки 0–10.
 
 Классов без описания: 2 из 31.
 
@@ -128,7 +128,7 @@
 
 ## 7. Конфиги
 
-- server: `Config`, вызовов define 97
+- server: `Config`, вызовов define 103
 
 ## 8. Что берёт из RP Core и что ему даёт
 

@@ -254,29 +254,39 @@ public final class SkillService {
         addXp(p, s, amount);
     }
 
+    /** Практика с потолком уровня (тренировочное оружие): выше {@code maxLevel} опыт не идёт. */
+    public static void practiceCapped(ServerPlayer p, SkillDef s, double amount, int maxLevel) {
+        if (amount <= 0 || maxLevel <= 0) return;
+        addXp(p, s, amount, Math.min(10, maxLevel));
+    }
+
     /** Прямой опыт (RP Core grantXp): спорт за каждый повтор. */
     public static void grantXp(ServerPlayer p, SkillDef s, double xp) {
-        if (xp > 0) addXp(p, s, xp);
+        if (xp > 0) addXp(p, s, xp, 10);
     }
 
     private static void addXp(ServerPlayer p, SkillDef s, double raw) {
+        addXp(p, s, raw, 10);
+    }
+
+    private static void addXp(ServerPlayer p, SkillDef s, double raw, int maxLevel) {
         if (!Config.get(Config.SKILL_GROWTH)) return;
         PlayerPerks d = data(p);
         if (d == null || d.isAdmin()) return;
         double amount = raw * xpMultiplier(p, d, s);
         if (amount <= 0) return;
         int lvl = base(d, s);
-        if (lvl >= 10) return;
+        if (lvl >= maxLevel) return;
         double xp = d.getSkillXp(s.key()) + amount;
         boolean up = false;
         // Потолок состояния тела рост не держит: он действует на чтении ({@link #effective}), наработанное копится.
-        while (lvl < 10 && xp >= need(s, lvl)) {
+        while (lvl < maxLevel && xp >= need(s, lvl)) {
             xp -= need(s, lvl);
             lvl++;
             up = true;
         }
         d.setTrained(s.key(), lvl);
-        d.setSkillXp(s.key(), lvl >= 10 ? 0 : xp);
+        d.setSkillXp(s.key(), lvl >= maxLevel ? 0 : xp);
         dirty(p);
         if (up) {
             p.displayClientMessage(Component.translatable("message.rpperks.skill_up", Component.translatable(s.nameKey()), lvl)

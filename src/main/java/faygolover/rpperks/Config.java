@@ -84,6 +84,12 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue XP_GROWTH;
     public static final ForgeConfigSpec.DoubleValue XP_GUN_SHOT;
     public static final ForgeConfigSpec.DoubleValue XP_GUN_HIT;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> TRAINING_GUNS;
+    public static final ForgeConfigSpec.IntValue TRAINING_LONG_CAP;
+    public static final ForgeConfigSpec.IntValue TRAINING_SHORT_CAP;
+    public static final ForgeConfigSpec.DoubleValue TRAINING_XP_SHOT;
+    public static final ForgeConfigSpec.DoubleValue TRAINING_XP_HIT;
+    public static final ForgeConfigSpec.DoubleValue TRAINING_PENALTY_FACTOR;
     public static final ForgeConfigSpec.DoubleValue XP_EXPLOSIVE_SHOT;
     public static final ForgeConfigSpec.DoubleValue XP_MELEE_HIT;
     public static final ForgeConfigSpec.DoubleValue XP_PER_100_STAMINA;
@@ -131,6 +137,7 @@ public final class Config {
 
     // ---------- Разобранные значения (обновляются при загрузке/перезагрузке файла) ----------
     private static volatile Set<ResourceLocation> caffeineItems = Set.of();
+    private static volatile Set<ResourceLocation> trainingGuns = Set.of();
     private static volatile Set<Perk> hiddenPerks = EnumSet.of(Perk.ADMIN);
     private static volatile Set<Perk> servicePerks;
     private static volatile Set<Perk> positivePerks = Set.of();
@@ -367,6 +374,19 @@ public final class Config {
         XP_GROWTH = B.comment(" Каждый следующий уровень дороже во столько раз").defineInRange("xp_growth", 1.6, 1.0, 10.0);
         XP_GUN_SHOT = B.comment(" Опыт оружейного навыка за выстрел").defineInRange("xp_gun_shot", 0.15, 0.0, 1000.0);
         XP_GUN_HIT = B.comment(" Опыт оружейного навыка за попадание по живой цели").defineInRange("xp_gun_hit", 1.0, 0.0, 1000.0);
+        TRAINING_GUNS = B.comment(" Тренировочные стволы TaCZ (ID ружья): быстро растят Длинноствольное и Короткоствольное до потолков,",
+                        " а штрафы низкого навыка на них ослаблены")
+                .defineListAllowEmpty(List.of("training_guns"), List.of("s5guns:air_rifle"), Config::isString);
+        TRAINING_LONG_CAP = B.comment(" Тренировочные стволы: потолок уровня «Длинноствольного» (выше опыт от них не идёт)")
+                .defineInRange("training_long_arms_cap", 3, 0, 10);
+        TRAINING_SHORT_CAP = B.comment(" Тренировочные стволы: потолок уровня «Короткоствольного» (выше опыт от них не идёт)")
+                .defineInRange("training_short_arms_cap", 2, 0, 10);
+        TRAINING_XP_SHOT = B.comment(" Тренировочные стволы: опыт за выстрел (в каждый навык ниже потолка)")
+                .defineInRange("training_xp_shot", 1.5, 0.0, 1000.0);
+        TRAINING_XP_HIT = B.comment(" Тренировочные стволы: опыт за попадание по живой цели (в каждый навык ниже потолка)")
+                .defineInRange("training_xp_hit", 5.0, 0.0, 1000.0);
+        TRAINING_PENALTY_FACTOR = B.comment(" Тренировочные стволы: доля штрафа низкого навыка (0 = без штрафов, 0.25 = четверть штрафа, 1 = как обычное оружие)")
+                .defineInRange("training_penalty_factor", 0.25, 0.0, 1.0);
         XP_EXPLOSIVE_SHOT = B.comment(" Опыт «Взрывчатки» за выстрел из гранатомёта").defineInRange("xp_explosive_shot", 1.0, 0.0, 1000.0);
         XP_MELEE_HIT = B.comment(" Опыт ближнего боя за удар по живой цели").defineInRange("xp_melee_hit", 1.0, 0.0, 1000.0);
         XP_PER_100_STAMINA = B.comment(" Опыт Силы/Телосложения за каждые 100 потраченной выносливости (нужен RP Stamina)")
@@ -872,6 +892,10 @@ public final class Config {
         return get(CAFFEINE_WITHDRAWAL_MINUTES) * 1200;
     }
 
+    public static boolean isTrainingGun(ResourceLocation id) {
+        return id != null && trainingGuns.contains(id);
+    }
+
     // ---------------------------------------------------------------------
     // Загрузка
     // ---------------------------------------------------------------------
@@ -912,6 +936,18 @@ public final class Config {
             }
         }
         caffeineItems = Set.copyOf(items);
+
+        // Тренировочные стволы TaCZ
+        Set<ResourceLocation> train = new HashSet<>();
+        for (String entry : TRAINING_GUNS.get()) {
+            ResourceLocation id = ResourceLocation.tryParse(entry.trim());
+            if (id == null) {
+                Rpperks.LOGGER.error("[RP Perks] Неверный ID ружья в training_guns: {}", entry);
+            } else {
+                train.add(id);
+            }
+        }
+        trainingGuns = Set.copyOf(train);
 
         // Скрытые перки
         Set<Perk> hidden = EnumSet.noneOf(Perk.class);

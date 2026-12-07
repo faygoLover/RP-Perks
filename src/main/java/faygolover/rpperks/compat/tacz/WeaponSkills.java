@@ -44,13 +44,17 @@ public final class WeaponSkills {
         MinecraftForge.EVENT_BUS.addListener(WeaponSkills::onHit);
     }
 
+    /** ID ствола TaCZ или null. */
+    @Nullable
+    static ResourceLocation gunId(ItemStack stack) {
+        IGun gun = IGun.getIGunOrNull(stack);
+        return gun == null ? null : gun.getGunId(stack);
+    }
+
     /** Тип ствола TaCZ (pistol, smg, rifle, shotgun, sniper, mg, rpg) или null. */
     @Nullable
-    static String gunType(ItemStack stack) {
-        IGun gun = IGun.getIGunOrNull(stack);
-        if (gun == null) return null;
-        ResourceLocation id = gun.getGunId(stack);
-        return TimelessAPI.getCommonGunIndex(id).map(i -> i.getType()).orElse(null);
+    static String gunType(@Nullable ResourceLocation id) {
+        return id == null ? null : TimelessAPI.getCommonGunIndex(id).map(i -> i.getType()).orElse(null);
     }
 
     @Nullable
@@ -64,21 +68,29 @@ public final class WeaponSkills {
         };
     }
 
+    /** Смягчение штрафа низкого навыка (только когда mult > 1) для тренировочного оружия. */
+    private static double soften(double mult, boolean training) {
+        if (!training || mult <= 1.0) return mult;
+        return 1.0 + (mult - 1.0) * Config.get(Config.TRAINING_PENALTY_FACTOR);
+    }
+
     private static void onTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 5 != 0) return;
         PlayerPerks d = SkillService.data(p);
-        String type = gunType(p.getMainHandItem());
+        ResourceLocation id = gunId(p.getMainHandItem());
+        String type = gunType(id);
         SkillDef skill = skillFor(type);
         boolean on = skill != null && d != null && !d.isAdmin();
+        boolean training = on && Config.isTrainingGun(id);
         int lvl = on ? SkillService.level(d, skill) : 5;
-        double recoil = Config.table(Config.T_RECOIL, lvl);
+        double recoil = soften(Config.table(Config.T_RECOIL, lvl), training);
         if (on && skill == SkillDef.HEAVY_ARMS) {
             recoil *= faygolover.rpperks.skill.PhysicalEffects.heavyRecoil(d);
         }
-        set(p, "inaccuracy", SPREAD, on ? Config.table(Config.T_SPREAD, lvl) : 1.0);
+        set(p, "inaccuracy", SPREAD, on ? soften(Config.table(Config.T_SPREAD, lvl), training) : 1.0);
         set(p, "recoil", RECOIL, on ? recoil : 1.0);
-        set(p, "reload_time", RELOAD, on ? Config.table(Config.T_RELOAD, lvl) : 1.0);
-        set(p, "ads_time", AIM, on ? Config.table(Config.T_AIM, lvl) : 1.0);
+        set(p, "reload_time", RELOAD, on ? soften(Config.table(Config.T_RELOAD, lvl), training) : 1.0);
+        set(p, "ads_time", AIM, on ? soften(Config.table(Config.T_AIM, lvl), training) : 1.0);
         double blast = on && "rpg".equals(type) ? Config.table(Config.T_EXPLOSIVE, SkillService.level(d, SkillDef.EXPLOSIVES)) : 1.0;
         set(p, "explosion_radius", BLAST_R, blast);
         set(p, "explosion_damage", BLAST_D, blast);
@@ -99,7 +111,14 @@ public final class WeaponSkills {
 
     private static void onShoot(GunShootEvent e) {
         if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getShooter() instanceof ServerPlayer p)) return;
-        String type = gunType(e.getGunItemStack());
+        ResourceLocation id = gunId(e.getGunItemStack());
+        if (Config.isTrainingGun(id)) {
+            double xp = Config.get(Config.TRAINING_XP_SHOT);
+            SkillService.practiceCapped(p, SkillDef.LONG_ARMS, xp, Config.get(Config.TRAINING_LONG_CAP));
+            SkillService.practiceCapped(p, SkillDef.SHORT_ARMS, xp, Config.get(Config.TRAINING_SHORT_CAP));
+            return;
+        }
+        String type = gunType(id);
         SkillDef skill = skillFor(type);
         if (skill == null) return;
         SkillService.practice(p, skill, Config.get(Config.XP_GUN_SHOT));
@@ -109,7 +128,14 @@ public final class WeaponSkills {
     private static void onHit(EntityHurtByGunEvent.Post e) {
         if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getAttacker() instanceof ServerPlayer p)) return;
         if (!(e.getHurtEntity() instanceof net.minecraft.world.entity.LivingEntity)) return;
-        String type = TimelessAPI.getCommonGunIndex(e.getGunId()).map(i -> i.getType()).orElse(null);
+        ResourceLocation id = e.getGunId();
+        if (Config.isTrainingGun(id)) {
+            double xp = Config.get(Config.TRAINING_XP_HIT);
+            SkillService.practiceCapped(p, SkillDef.LONG_ARMS, xp, Config.get(Config.TRAINING_LONG_CAP));
+            SkillService.practiceCapped(p, SkillDef.SHORT_ARMS, xp, Config.get(Config.TRAINING_SHORT_CAP));
+            return;
+        }
+        String type = gunType(id);
         SkillDef skill = skillFor(type);
         if (skill != null) SkillService.practice(p, skill, Config.get(Config.XP_GUN_HIT));
     }
